@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>BolKhata</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <div class="app">
+    <!-- A. Header: First child, full width of .app, ~170px tall, rounded bottom -->
+    <header class="header">
+      <div class="header-top">
+        <span class="header-tag">✦ BOLKHATA COUNTER</span>
+        <button id="menu-btn" class="menu-btn" aria-label="Diagnostics Menu">⋮</button>
+      </div>
+      <h1 class="header-title">Sri Durga General Stores</h1>
+      <p class="header-subtitle" id="header-date">Udupi • Saturday, 12 Dec</p>
+    </header>
+
+    <!-- A. Stat cards row: Overlaps header by 40px, label on top, big number below -->
+    <div class="stat-cards">
+      <div class="card stat-card">
+        <div class="stat-label">Entries Today</div>
+        <div class="stat-value" id="stat-entries">0</div>
+      </div>
+      <div class="card stat-card udhaar">
+        <div class="stat-label">Udhaar Given</div>
+        <div class="stat-value" id="stat-udhaar">₹0</div>
+      </div>
+      <div class="card stat-card paid">
+        <div class="stat-label">Paid Back</div>
+        <div class="stat-value" id="stat-paid">₹0</div>
+      </div>
+    </div>
+
+    <!-- A. Main content area: flex:1, scrolls -->
+    <main class="main-content">
+      
+      <!-- Tab 1: Counter -->
+      <div id="tab-counter" class="tab-pane active">
+        <!-- B. Chat container with empty state -->
+        <div class="chat-container" id="chat-container">
+          <div class="empty-state" id="empty-state">
+            <div class="empty-icon">🎙️</div>
+            <div class="empty-title">Namaskara! Hold the gold mic to speak.</div>
+            <div class="empty-subtitle">Try: "Ramesh Bus Stand ge 2 kilo rice udhaar"</div>
+          </div>
+        </div>
+
+        <!-- C. Pending Card: Above mic dock with customer, items, amount, Confirm/Cancel -->
+        <div class="pending-card hidden" id="pending-card">
+          <div class="pending-header-row">
+            <span class="pending-badge">Pending Entry</span>
+            <span id="pending-repeat" class="repeat-tag hidden">⚠️ Possible Repeat</span>
+          </div>
+          <div class="pending-details" id="pending-details"></div>
+          <div class="pending-actions">
+            <button id="btn-cancel" class="btn btn-secondary">Cancel</button>
+            <button id="btn-confirm" class="btn btn-primary">Confirm</button>
+          </div>
+          <div id="save-toast" class="save-toast hidden">Saved ✓</div>
+        </div>
+
+        <!-- A. Mic Dock: 3-column grid (Owner image col 1, Mic col 2 with label, Spacer col 3) -->
+        <div class="mic-dock">
+          <div class="mic-dock-col owner-col">
+            <img src="/art/owner.png" alt="Owner" id="owner-art" class="owner-art">
+          </div>
+          <div class="mic-dock-col mic-col">
+            <button id="mic-btn" class="mic-btn" aria-label="Microphone">
+              <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="22"></line>
+              </svg>
+            </button>
+            <span class="mic-label">HOLD TO SPEAK</span>
+          </div>
+          <div class="mic-dock-col spacer-col"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Timeline -->
+      <div id="tab-timeline" class="tab-pane">
+        <div class="pane-header-row">
+          <h2>Timeline</h2>
+          <button id="btn-undo-timeline" class="btn-undo hidden">↩ Undo Last</button>
+        </div>
+        <div id="timeline-list" class="list-container"></div>
+      </div>
+
+      <!-- Tab 3: Ledger -->
+      <div id="tab-ledger" class="tab-pane">
+        <div class="tab-hero">
+          <img src="/art/khata-book.png" alt="Khata Book" class="tab-art">
+        </div>
+        <h2>Customer Balances</h2>
+        <div id="ledger-list" class="list-container"></div>
+      </div>
+
+      <!-- Tab 4: Stock -->
+      <div id="tab-stock" class="tab-pane">
+        <div class="tab-hero">
+          <img src="/art/helper.png" alt="Helper" class="tab-art">
+        </div>
+        <h2>Stock Inventory</h2>
+        <div id="stock-list" class="list-container"></div>
+      </div>
+
+      <!-- Tab 5: Approvals (Owner) -->
+      <div id="tab-owner" class="tab-pane">
+        <div class="tab-hero">
+          <img src="/art/owner-approve.png" alt="Owner Approval" class="tab-art">
+        </div>
+        <h2>Owner Approvals</h2>
+        <div id="approval-list" class="list-container"></div>
+        <h2 style="margin-top: 1.5rem;">Reminders</h2>
+        <div id="reminders-list" class="list-container"></div>
+      </div>
+
+    </main>
+
+    <!-- A. Tab bar: LAST child inside .app, 5 equal columns with 24px line SVG icons -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-target="tab-counter">
+        <svg class="nav-icon" viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="22"></line>
+        </svg>
+        <span>Counter</span>
+      </button>
+      <button class="nav-item" data-target="tab-timeline">
+        <svg class="nav-icon" viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>Timeline</span>
+      </button>
+      <button class="nav-item" data-target="tab-ledger">
+        <svg class="nav-icon" viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span>Ledger</span>
+      </button>
+      <button class="nav-item" data-target="tab-stock">
+        <svg class="nav-icon" viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+        <span>Stock</span>
+      </button>
+      <button class="nav-item" data-target="tab-owner">
+        <svg class="nav-icon" viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        <span>Owner</span>
+        <span class="badge hidden" id="owner-badge">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- F. Diagnostics moved into the ⋮ menu modal -->
+  <div id="menu-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Diagnostics & Settings</h3>
+        <button id="btn-close-menu" class="close-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="diag-list">
+        <div class="diag-item">
+          <span class="diag-label">Server Connection:</span>
+          <span id="st-server" class="status-pill pill-gray">connecting</span>
+        </div>
+        <div class="diag-item">
+          <span class="diag-label">Microphone Access:</span>
+          <span id="st-mic" class="status-pill pill-gray">prompt</span>
+        </div>
+        <div class="diag-item">
+          <span class="diag-label">Audio Chunks Sent:</span>
+          <span class="diag-val"><span id="st-chunks">0</span> (<span id="diag-sent">0</span>)</span>
+        </div>
+        <div class="diag-item">
+          <span class="diag-label">Audio Chunks Recv:</span>
+          <span class="diag-val" id="diag-recv">0</span>
+        </div>
+        <div class="diag-item">
+          <span class="diag-label">Connection Status:</span>
+          <span class="diag-val" id="diag-conn">Connecting...</span>
+        </div>
+        <div class="diag-item">
+          <span class="diag-label">Last Error:</span>
+          <span class="diag-val text-error" id="st-error">none</span>
+        </div>
+        <div class="hidden" id="diag-error">none</div>
+      </div>
+      <button class="btn btn-secondary mt-2" id="btn-reset">Reset Demo Data</button>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
